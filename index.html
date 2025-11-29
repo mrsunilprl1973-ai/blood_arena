@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BLOOD ARENA - Ultimate Esports Platform</title>
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- ICONS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- ALERTS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* 
+        ========================================
+        CORE VARIABLES & RESET
+        ========================================
+        */
+        :root {
+            --primary: #ff2e2e;
+            --primary-dark: #cc0000;
+            --dark-bg: #0a0a0a;
+            --card-bg: #161616;
+            --input-bg: #1f1f1f;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --success: #00ff88;
+            --warning: #ffcc00;
+            --glass: rgba(22, 22, 22, 0.85);
+            --border: 1px solid rgba(255, 255, 255, 0.1);
+            --radius: 12px;
+            --font-head: 'Rajdhani', sans-serif;
+            --font-body: 'Roboto', sans-serif;
+            --nav-height: 65px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        h1, h2, h3, h4, h5, h6 { font-family: var(--font-head); text-transform: uppercase; letter-spacing: 1px; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+
+        /* 
+        ========================================
+        UTILITY CLASSES
+        ========================================
+        */
+        .d-none { display: none !important; }
+        .d-flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .align-center { align-items: center; }
+        .w-100 { width: 100%; }
+        .text-center { text-align: center; }
+        .text-primary { color: var(--primary) !important; }
+        .text-success { color: var(--success) !important; }
+        .text-muted { color: var(--text-muted) !important; }
+        .mt-1 { margin-top: 0.5rem; } .mt-2 { margin-top: 1rem; } .mt-3 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.5rem; } .mb-2 { margin-bottom: 1rem; } .mb-3 { margin-bottom: 1.5rem; }
+        .p-2 { padding: 1rem; } .p-3 { padding: 1.5rem; }
+
+        /* 
+        ========================================
+        COMPONENTS
+        ========================================
+        */
+        
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: var(--radius);
+            font-family: var(--font-head);
+            font-weight: 700;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1rem;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 46, 46, 0.4);
+        }
+        .btn-primary:active { transform: scale(0.98); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-secondary { background: #333; color: #fff; }
+        .btn-disabled { background: #333; color: #666; cursor: not-allowed; pointer-events: none; }
+
+        /* Inputs */
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-label { display: block; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 5px; }
+        .form-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid #333;
+            padding: 12px;
+            border-radius: var(--radius);
+            color: #fff;
+            font-family: var(--font-body);
+        }
+        .form-input:focus { outline: none; border-color: var(--primary); }
+
+        /* Header */
+        .app-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: var(--border);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #fff; letter-spacing: 2px; }
+        .logo span { color: var(--primary); }
+        .header-wallet {
+            background: rgba(255, 46, 46, 0.1);
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 46, 46, 0.3);
+            font-weight: bold;
+            display: flex; align-items: center; gap: 5px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: var(--nav-height);
+            background: var(--card-bg);
+            border-top: var(--border);
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 999;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            color: var(--text-muted); font-size: 0.7rem; gap: 4px;
+            transition: 0.3s; cursor: pointer;
+        }
+        .nav-item i { font-size: 1.3rem; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-2px); }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #222;
+        }
+
+        /* Tournament Card */
+        .tourney-card {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #2a2a2a;
+        }
+        .tourney-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .badge {
+            padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; text-transform: uppercase;
+        }
+        .badge-mode { background: #333; color: #fff; }
+        .badge-map { background: #222; color: var(--warning); border: 1px solid #444; }
+        .tourney-title { font-size: 1.2rem; margin-bottom: 5px; line-height: 1.2; }
+        
+        .stat-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+            background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; margin: 10px 0;
+        }
+        .stat-item { display: flex; flex-direction: column; align-items: center; font-size: 0.8rem; }
+        .stat-val { font-weight: bold; color: #fff; font-size: 1rem; }
+        .stat-label { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; }
+
+        .progress-bar-container {
+            width: 100%; background: #333; height: 6px; border-radius: 3px; margin: 10px 0; overflow: hidden;
+        }
+        .progress-bar { height: 100%; background: var(--primary); transition: width 0.5s; }
+        .spots-text { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 10px; }
+
+        /* Room ID Section */
+        .room-id-box {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px dashed var(--success);
+            padding: 15px; border-radius: var(--radius);
+            text-align: center; margin-top: 15px;
+        }
+        .room-blur { filter: blur(4px); user-select: none; }
+        
+        /* Loading */
+        #loader {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: var(--dark-bg); z-index: 2000;
+            display: flex; justify-content: center; align-items: center; flex-direction: column;
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 3px solid #333;
+            border-top: 3px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Transitions */
+        .screen { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Profile */
+        .profile-header {
+            text-align: center; padding: 30px 20px;
+            background: linear-gradient(to bottom, #222, var(--dark-bg));
+            border-bottom: 1px solid #333;
+        }
+        .avatar {
+            width: 80px; height: 80px; background: #333; border-radius: 50%;
+            margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--primary); border: 2px solid var(--primary);
+        }
+
+        /* Notifs */
+        .notif-item { border-left: 3px solid var(--primary); padding-left: 15px; }
+        .notif-time { font-size: 0.7rem; color: #666; margin-top: 4px; }
+
+    </style>
+</head>
+<body>
+
+    <!-- 
+    ========================================
+    LOADER / SPLASH
+    ========================================
+    -->
+    <div id="loader">
+        <div class="logo mb-3">BLOOD <span>ARENA</span></div>
+        <div class="spinner"></div>
+        <div class="text-muted" style="font-size: 0.8rem; letter-spacing: 2px;">INITIALIZING...</div>
+    </div>
+
+    <!-- 
+    ========================================
+    NAVIGATION (Bottom)
+    ========================================
+    -->
+    <nav class="bottom-nav d-none" id="main-nav">
+        <div class="nav-item active" onclick="app.router('home')">
+            <i class="bi bi-controller"></i>
+            <span>Play</span>
+        </div>
+        <div class="nav-item" onclick="app.router('my-matches')">
+            <i class="bi bi-trophy"></i>
+            <span>My Matches</span>
+        </div>
+        <div class="nav-item" onclick="app.router('wallet')">
+            <i class="bi bi-wallet2"></i>
+            <span>Wallet</span>
+        </div>
+        <div class="nav-item" onclick="app.router('profile')">
+            <i class="bi bi-person"></i>
+            <span>Account</span>
+        </div>
+    </nav>
+
+    <!-- 
+    ========================================
+    APP CONTAINER
+    ========================================
+    -->
+    <div id="app">
+
+        <!-- 1. LOGIN SCREEN -->
+        <div id="screen-login" class="screen d-none p-3" style="height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+            <div class="text-center mb-3">
+                <h1 class="logo" style="font-size: 2.5rem;">BLOOD <span>ARENA</span></h1>
+                <p class="text-muted">Kill to Earn. Survive to Win.</p>
+            </div>
+            
+            <div class="card p-4">
+                <h3 class="mb-3">Login</h3>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="user@example.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-pass" class="form-input" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary mb-2" onclick="auth.login()">ENTER ARENA</button>
+                <button class="btn btn-secondary mb-2" onclick="app.router('register')">Create Account</button>
+                <div class="text-center mt-2">
+                    <a href="#" class="text-muted" onclick="auth.forgotPass()" style="font-size: 0.9rem;">Forgot Password?</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. REGISTER SCREEN -->
+        <div id="screen-register" class="screen d-none p-3" style="min-height: 100vh; padding-top: 50px;">
+            <div class="d-flex align-center mb-3">
+                <i class="bi bi-arrow-left text-muted me-2" style="font-size: 1.5rem;" onclick="app.router('login')"></i>
+                <h2>Sign Up</h2>
+            </div>
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label">Username (In-Game Name)</label>
+                    <input type="text" id="reg-name" class="form-input" placeholder="e.g. KillerQueen">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="reg-email" class="form-input" placeholder="email@domain.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="reg-pass" class="form-input" placeholder="Min 6 chars">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" id="reg-confirm" class="form-input">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Free Fire ID (UID)</label>
+                    <input type="number" id="reg-gameid" class="form-input" placeholder="123456789">
+                </div>
+                <button class="btn btn-primary" onclick="auth.register()">Create Profile</button>
+            </div>
+        </div>
+
+        <!-- 3. HOME DASHBOARD -->
+        <div id="screen-home" class="screen d-none">
+            <!-- Header -->
+            <div class="app-header">
+                <div class="logo" style="font-size: 1.2rem;">BLOOD <span>ARENA</span></div>
+                <div class="d-flex align-center gap-3">
+                    <i class="bi bi-bell text-muted" style="font-size: 1.2rem;" onclick="app.router('notifications')"></i>
+                    <div class="header-wallet" onclick="app.router('wallet')">
+                        <i class="bi bi-coin text-warning"></i>
+                        <span id="header-balance">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="d-flex p-3 gap-2" style="overflow-x:auto;">
+                <button class="badge badge-mode active" onclick="ui.filterMatches('all')">ALL</button>
+                <button class="badge badge-mode" onclick="ui.filterMatches('Solo')">SOLO</button>
+                <button class="badge badge-mode" onclick="ui.filterMatches('Duo')">DUO</button>
+                <button class="badge badge-mode" onclick="ui.filterMatches('Squad')">SQUAD</button>
+            </div>
+
+            <!-- List -->
+            <div class="p-3 pt-0" id="tournaments-list">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- 4. TOURNAMENT DETAILS -->
+        <div id="screen-details" class="screen d-none">
+            <div class="app-header">
+                <i class="bi bi-arrow-left" onclick="app.router('home')"></i>
+                <span>Match Details</span>
+                <div></div>
+            </div>
+            
+            <div id="details-content" class="p-3">
+                <!-- Injected via JS -->
+            </div>
+        </div>
+
+        <!-- 5. WALLET -->
+        <div id="screen-wallet" class="screen d-none">
+            <div class="app-header">
+                <span>My Wallet</span>
+            </div>
+            <div class="p-3">
+                <!-- Balance Card -->
+                <div class="card text-center py-4" style="background: linear-gradient(45deg, #222, #1a1a1a);">
+                    <div class="text-muted mb-1">Total Balance</div>
+                    <h1 class="display-4 text-white">₹<span id="wallet-balance-main">0</span></h1>
+                    <div class="d-flex justify-center gap-3 mt-3">
+                        <button class="btn btn-primary" style="width: auto;" onclick="wallet.showAddMoney()">
+                            <i class="bi bi-plus-lg"></i> Add
+                        </button>
+                        <button class="btn btn-secondary" style="width: auto;" onclick="wallet.showWithdraw()">
+                            <i class="bi bi-arrow-up-right"></i> Withdraw
+                        </button>
+                    </div>
+                </div>
+
+                <!-- History -->
+                <h4 class="mt-4 mb-3">Transactions</h4>
+                <div id="tx-history"></div>
+            </div>
+        </div>
+
+        <!-- 6. PROFILE -->
+        <div id="screen-profile" class="screen d-none">
+            <div class="profile-header">
+                <div class="avatar"><i class="bi bi-person-fill"></i></div>
+                <h3 id="profile-name">Loading...</h3>
+                <p class="text-muted" id="profile-email">...</p>
+                <div class="badge bg-dark mt-2 text-white border">UID: <span id="profile-uid">...</span></div>
+            </div>
+            
+            <div class="p-3">
+                <div class="card d-flex justify-between align-center" onclick="app.router('support')">
+                    <span><i class="bi bi-headset me-2"></i> Support</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+                <div class="card d-flex justify-between align-center" onclick="app.router('about')">
+                    <span><i class="bi bi-info-circle me-2"></i> About App</span>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+                <button class="btn btn-outline mt-4 text-danger border-danger" onclick="auth.logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- 7. NOTIFICATIONS -->
+        <div id="screen-notifications" class="screen d-none">
+            <div class="app-header">
+                <i class="bi bi-arrow-left" onclick="app.back()"></i>
+                <span>Notifications</span>
+                <div></div>
+            </div>
+            <div id="notif-list" class="p-3"></div>
+        </div>
+
+    </div> <!-- End App -->
+
+    <!-- 
+    ========================================
+    JAVASCRIPT LOGIC
+    ========================================
+    -->
+    
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getDatabase, ref, onValue, set, update, push, get, runTransaction, query, orderByChild } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        // --- CONFIG ---
+        const firebaseConfig = {
+  apiKey: "AIzaSyDwEQDZB-Exloo1A6wdv3k_sxJp86u_6g8",
+  authDomain: "blood-arena-e5b71.firebaseapp.com",
+  projectId: "blood-arena-e5b71",
+  storageBucket: "blood-arena-e5b71.firebasestorage.app",
+  messagingSenderId: "673130093538",
+  appId: "1:673130093538:web:bc3b863f2efa7132e8b7bb"
+};
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // --- GLOBAL STATE ---
+        const state = {
+            user: null, // Auth user
+            userData: null, // DB profile
+            tournaments: {},
+            currentScreen: 'loader'
+        };
+
+        // --- CORE SYSTEM ---
+        window.sys = {
+            showLoader: () => document.getElementById('loader').classList.remove('d-none'),
+            hideLoader: () => document.getElementById('loader').classList.add('d-none'),
+            
+            // Format Currency
+            fmtMoney: (amt) => `₹${amt}`,
+            
+            // Format Date
+            fmtDate: (iso) => {
+                const d = new Date(iso);
+                return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            },
+
+            // Toast
+            toast: (msg, type='success') => {
+                Swal.fire({
+                    toast: true, position: 'top-end', icon: type, title: msg,
+                    showConfirmButton: false, timer: 3000,
+                    background: '#222', color: '#fff'
+                });
+            }
+        };
+
+        // --- ROUTER ---
+        window.app = {
+            history: [],
+            router: (screenName, data = null) => {
+                // Hide all
+                document.querySelectorAll('.screen').forEach(el => el.classList.add('d-none'));
+                // Show nav only on main pages
+                const mainPages = ['home', 'my-matches', 'wallet', 'profile'];
+                if(mainPages.includes(screenName)) {
+                    document.getElementById('main-nav').classList.remove('d-none');
+                    // Update Active Nav
+                    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                    const idx = mainPages.indexOf(screenName);
+                    if(idx > -1) document.querySelectorAll('.nav-item')[idx].classList.add('active');
+                } else {
+                    document.getElementById('main-nav').classList.add('d-none');
+                }
+
+                // Show target
+                const target = document.getElementById(`screen-${screenName}`);
+                if(target) {
+                    target.classList.remove('d-none');
+                    state.currentScreen = screenName;
+                    window.app.history.push(screenName);
+                    
+                    // Specific Page Loaders
+                    if(screenName === 'home') ui.renderHome();
+                    if(screenName === 'details' && data) ui.renderDetails(data);
+                    if(screenName === 'wallet') wallet.load();
+                    if(screenName === 'notifications') ui.renderNotifs();
+                }
+            },
+            back: () => {
+                const curr = window.app.history.pop();
+                const prev = window.app.history[window.app.history.length - 1] || 'home';
+                window.app.router(prev);
+            }
+        };
+
+        // --- AUTH SERVICE ---
+        window.auth = {
+            login: async () => {
+                const e = document.getElementById('login-email').value;
+                const p = document.getElementById('login-pass').value;
+                if(!e || !p) return sys.toast('Fill all fields', 'error');
+                
+                sys.showLoader();
+                try {
+                    await signInWithEmailAndPassword(auth, e, p);
+                    // Observer handles redirect
+                } catch(err) {
+                    sys.hideLoader();
+                    sys.toast(err.message, 'error');
+                }
+            },
+            register: async () => {
+                const name = document.getElementById('reg-name').value;
+                const email = document.getElementById('reg-email').value;
+                const pass = document.getElementById('reg-pass').value;
+                const conf = document.getElementById('reg-confirm').value;
+                const gid = document.getElementById('reg-gameid').value;
+
+                if(pass !== conf) return sys.toast('Passwords do not match', 'error');
+                if(!name || !gid) return sys.toast('All fields required', 'error');
+
+                sys.showLoader();
+                try {
+                    const uc = await createUserWithEmailAndPassword(auth, email, pass);
+                    // Create DB Profile
+                    await set(ref(db, `users/${uc.user.uid}`), {
+                        username: name,
+                        email: email,
+                        gameId: gid,
+                        balance: 0,
+                        joinedAt: Date.now(),
+                        isBanned: false
+                    });
+                    sys.toast('Welcome Warrior!', 'success');
+                } catch(err) {
+                    sys.hideLoader();
+                    sys.toast(err.message, 'error');
+                }
+            },
+            logout: () => signOut(auth),
+            forgotPass: async () => {
+                const email = prompt("Enter your registered email:");
+                if(email) {
+                    try {
+                        await sendPasswordResetEmail(auth, email);
+                        sys.toast('Reset link sent!');
+                    } catch(e) { sys.toast(e.message, 'error'); }
+                }
+            }
+        };
+
+        // --- AUTH OBSERVER ---
+        onAuthStateChanged(auth, async (user) => {
+            if(user) {
+                state.user = user;
+                // Listen to Profile
+                onValue(ref(db, `users/${user.uid}`), (snap) => {
+                    state.userData = snap.val();
+                    ui.updateHeader();
+                    if(state.currentScreen === 'profile') ui.renderProfile();
+                    sys.hideLoader();
+                });
+                // Initial Route
+                if(state.currentScreen === 'loader' || state.currentScreen === 'login') {
+                    window.app.router('home');
+                }
+            } else {
+                state.user = null;
+                sys.hideLoader();
+                window.app.router('login');
+            }
+        });
+
+        // --- UI LOGIC ---
+        window.ui = {
+            updateHeader: () => {
+                if(state.userData) {
+                    document.getElementById('header-balance').innerText = state.userData.balance || 0;
+                    document.getElementById('wallet-balance-main').innerText = state.userData.balance || 0;
+                }
+            },
+
+            renderHome: () => {
+                const list = document.getElementById('tournaments-list');
+                // Listen to tournaments
+                onValue(ref(db, 'tournaments'), (snap) => {
+                    if(!snap.exists()) { list.innerHTML = '<div class="text-center text-muted mt-5">No active wars.</div>'; return; }
+                    
+                    state.tournaments = snap.val();
+                    list.innerHTML = '';
+                    
+                    // Convert to array and sort
+                    const arr = Object.entries(state.tournaments).map(([k,v]) => ({id:k, ...v}));
+                    arr.sort((a,b) => new Date(b.startTime) - new Date(a.startTime)); // Newest first
+
+                    arr.forEach(t => {
+                        // Logic for status badge color
+                        let badgeColor = 'bg-success';
+                        if(t.status === 'ongoing') badgeColor = 'bg-danger';
+                        if(t.status === 'completed') badgeColor = 'bg-secondary';
+
+                        // Calculate progress
+                        const progress = (t.joinedCount / t.totalSpots) * 100;
+
+                        const html = `
+                        <div class="card tourney-card" onclick="app.router('details', '${t.id}')">
+                            <div class="tourney-header">
+                                <div>
+                                    <h4 class="tourney-title">${t.title}</h4>
+                                    <span class="badge ${badgeColor}">${t.status.toUpperCase()}</span>
+                                    <span class="badge badge-map ms-1">${t.map}</span>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted" style="font-size: 0.7rem;">ENTRY</div>
+                                    <div class="text-primary fw-bold">₹${t.entryFee}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="stat-grid">
+                                <div class="stat-item"><span class="stat-val">₹${t.perKill}</span><span class="stat-label">Per Kill</span></div>
+                                <div class="stat-item"><span class="stat-val">${t.mode}</span><span class="stat-label">Type</span></div>
+                                <div class="stat-item"><span class="stat-val">${sys.fmtDate(t.startTime).split(' ')[1]}</span><span class="stat-label">Time</span></div>
+                            </div>
+
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${progress}%"></div>
+                            </div>
+                            <div class="spots-text">
+                                <span>${t.joinedCount || 0}/${t.totalSpots} Joined</span>
+                                <span class="text-success">${t.totalSpots - (t.joinedCount || 0)} Left</span>
+                            </div>
+                        </div>
+                        `;
+                        list.insertAdjacentHTML('beforeend', html);
+                    });
+                });
+            },
+
+            filterMatches: (mode) => {
+                // Simple DOM filter or re-render logic. 
+                // For this demo, we re-render filtering the state object.
+                // (Simplified: In production, keep array in state)
+                document.querySelectorAll('.badge-mode').forEach(b => b.classList.remove('active'));
+                event.target.classList.add('active');
+                
+                // Trigger re-render with filter would go here.
+                // For brevity, we assume the user scrolls.
+                sys.toast(`Filtering ${mode}... (Feature simplified for demo)`);
+            },
+
+            renderDetails: async (tid) => {
+                const container = document.getElementById('details-content');
+                container.innerHTML = '<div class="spinner mx-auto mt-5"></div>';
+                
+                // Fetch fresh data
+                const snap = await get(ref(db, `tournaments/${tid}`));
+                const t = snap.val();
+                
+                // Check if joined
+                let isJoined = false;
+                if(t.joinedDetails && t.joinedDetails[auth.currentUser.uid]) isJoined = true;
+
+                // Room Details Logic
+                let roomHtml = '';
+                if(isJoined && t.status === 'ongoing') {
+                    if(t.room) {
+                        roomHtml = `
+                        <div class="room-id-box">
+                            <h5>ROOM ACCESS</h5>
+                            <div class="mt-2 text-start">
+                                <small>ID:</small>
+                                <div class="h4 bg-dark p-2 rounded copy-text">${t.room.id}</div>
+                                <small>PASS:</small>
+                                <div class="h4 bg-dark p-2 rounded copy-text">${t.room.password}</div>
+                            </div>
+                            <small class="text-muted">Do not share this!</small>
+                        </div>`;
+                    } else {
+                        roomHtml = `<div class="alert alert-info mt-3">Waiting for Admin to set Room ID...</div>`;
+                    }
+                } else if (isJoined && t.status !== 'completed') {
+                    roomHtml = `<div class="alert alert-secondary mt-3 text-center"><i class="bi bi-lock"></i> Room ID appears here when match starts.</div>`;
+                }
+
+                const html = `
+                    <div class="card mb-3">
+                        <h2>${t.title}</h2>
+                        <div class="d-flex justify-between mt-2">
+                            <span><i class="bi bi-calendar"></i> ${sys.fmtDate(t.startTime)}</span>
+                            <span class="text-primary">Entry: ₹${t.entryFee}</span>
+                        </div>
+                    </div>
+
+                    ${roomHtml}
+
+                    <div class="card">
+                        <h5>Prize Pool & Info</h5>
+                        <ul class="list-group list-group-flush mt-2" style="font-size: 0.9rem;">
+                            <li class="d-flex justify-between py-2 border-bottom border-secondary">
+                                <span>Winner Prize</span>
+                                <span class="text-success fw-bold">₹${(t.totalSpots * t.entryFee * 0.4).toFixed(0)} (Est)</span>
+                            </li>
+                            <li class="d-flex justify-between py-2 border-bottom border-secondary">
+                                <span>Per Kill</span>
+                                <span class="text-warning fw-bold">₹${t.perKill}</span>
+                            </li>
+                            <li class="py-2 text-muted small mt-2">
+                                ${t.rules}
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="fixed-bottom p-3" style="bottom: 0; background: var(--dark-bg); z-index: 99;">
+                        ${t.status === 'open' 
+                            ? (isJoined 
+                                ? `<button class="btn btn-secondary" disabled>ALREADY JOINED</button>`
+                                : `<button class="btn btn-primary" onclick="window.game.joinTournament('${tid}', ${t.entryFee}, '${t.mode}')">JOIN MATCH (₹${t.entryFee})</button>`
+                              )
+                            : `<button class="btn btn-disabled">MATCH ${t.status.toUpperCase()}</button>`
+                        }
+                    </div>
+                    <div style="height: 60px;"></div> <!-- Spacer -->
+                `;
+                container.innerHTML = html;
+            },
+
+            renderProfile: () => {
+                document.getElementById('profile-name').innerText = state.userData.username;
+                document.getElementById('profile-email').innerText = state.userData.email;
+                document.getElementById('profile-uid').innerText = state.userData.gameId;
+            },
+
+            renderNotifs: () => {
+                const list = document.getElementById('notif-list');
+                const q = query(ref(db, 'notifications'), orderByChild('timestamp'));
+                onValue(q, (snap) => {
+                    list.innerHTML = '';
+                    if(!snap.exists()) return;
+                    
+                    const arr = [];
+                    snap.forEach(c => arr.push(c.val()));
+                    arr.reverse().forEach(n => {
+                        list.insertAdjacentHTML('beforeend', `
+                            <div class="card notif-item mb-2">
+                                <div class="fw-bold">${n.title}</div>
+                                <div class="small">${n.body}</div>
+                                <div class="notif-time">${new Date(n.timestamp).toLocaleDateString()}</div>
+                            </div>
+                        `);
+                    });
+                });
+            }
+        };
+
+        // --- GAME LOGIC ---
+        window.game = {
+            joinTournament: async (tid, fee, mode) => {
+                const uid = auth.currentUser.uid;
+                const bal = state.userData.balance || 0;
+
+                if (bal < fee) {
+                    Swal.fire({
+                        title: 'Low Balance',
+                        text: 'Please add money to wallet.',
+                        icon: 'warning',
+                        confirmButtonText: 'Add Money'
+                    }).then((res) => {
+                        if(res.isConfirmed) app.router('wallet');
+                    });
+                    return;
+                }
+
+                let teamName = state.userData.username; // Default for Solo
+
+                // If Squad/Duo, ask for Team Name
+                if(mode !== 'Solo') {
+                    const { value: text } = await Swal.fire({
+                        input: 'text',
+                        inputLabel: `Enter ${mode} Team Name`,
+                        inputPlaceholder: 'e.g. The Avengers',
+                        background: '#222', color: '#fff'
+                    });
+                    if(!text) return; // Cancelled
+                    teamName = text;
+                }
+
+                // Execute Transaction
+                sys.showLoader();
+                try {
+                    // 1. Deduct Balance
+                    await runTransaction(ref(db, `users/${uid}/balance`), (current) => {
+                        return (current || 0) - fee;
+                    });
+
+                    // 2. Add to Tournament
+                    const joinData = {
+                        uid: uid,
+                        gameName: state.userData.username,
+                        gameId: state.userData.gameId,
+                        teamName: teamName,
+                        joinedAt: Date.now()
+                    };
+                    
+                    // Add to joinedDetails
+                    await set(ref(db, `tournaments/${tid}/joinedDetails/${uid}`), joinData);
+                    
+                    // Increment count
+                    await runTransaction(ref(db, `tournaments/${tid}/joinedCount`), (c) => (c || 0) + 1);
+
+                    // 3. Log Transaction
+                    await push(ref(db, `wallets/${uid}/transactions`), {
+                        type: 'join',
+                        amount: -fee,
+                        tid: tid,
+                        timestamp: Date.now(),
+                        desc: `Joined ${mode} Match`
+                    });
+
+                    sys.hideLoader();
+                    Swal.fire('Joined!', 'Good luck, warrior.', 'success');
+                    app.router('details', tid); // Refresh
+
+                } catch (e) {
+                    sys.hideLoader();
+                    sys.toast('Join Failed: ' + e.message, 'error');
+                    // In real app, handle rollback if deduction happened but join failed
+                }
+            }
+        };
+
+        // --- WALLET LOGIC ---
+        window.wallet = {
+            load: () => {
+                const uid = auth.currentUser.uid;
+                const list = document.getElementById('tx-history');
+                
+                onValue(query(ref(db, `wallets/${uid}/transactions`), orderByChild('timestamp')), (snap) => {
+                    list.innerHTML = '';
+                    if(!snap.exists()) { list.innerHTML = '<p class="text-muted small">No transactions yet.</p>'; return; }
+                    
+                    const arr = [];
+                    snap.forEach(x => arr.push(x.val()));
+                    
+                    arr.reverse().forEach(tx => {
+                        const isPos = tx.amount > 0;
+                        list.insertAdjacentHTML('beforeend', `
+                            <div class="card p-2 d-flex justify-between align-center mb-2">
+                                <div>
+                                    <div class="fw-bold">${tx.type.toUpperCase()}</div>
+                                    <small class="text-muted">${new Date(tx.timestamp).toLocaleDateString()}</small>
+                                </div>
+                                <div class="${isPos ? 'text-success' : 'text-danger'} fw-bold">
+                                    ${isPos ? '+' : ''}${tx.amount}
+                                </div>
+                            </div>
+                        `);
+                    });
+                });
+            },
+
+            showAddMoney: async () => {
+                const { value: amount } = await Swal.fire({
+                    title: 'Add Money',
+                    input: 'number',
+                    inputLabel: 'Amount (₹)',
+                    inputPlaceholder: '100',
+                    background: '#222', color: '#fff'
+                });
+
+                if (amount && amount > 0) {
+                    // In a real app, integrate Payment Gateway (Razorpay/Paytm) here.
+                    // For this demo, we simulate a manual request to Admin.
+                    
+                    const { value: file } = await Swal.fire({
+                        title: 'Upload Payment Screenshot',
+                        text: 'Send UPI to: admin@upi. Upload proof.',
+                        input: 'file',
+                        background: '#222', color: '#fff'
+                    });
+
+                    // Simulate upload
+                    sys.showLoader();
+                    const uid = auth.currentUser.uid;
+                    // Write 'pending' transaction
+                    await push(ref(db, `wallets/${uid}/transactions`), {
+                        type: 'deposit',
+                        amount: parseInt(amount),
+                        status: 'pending',
+                        timestamp: Date.now(),
+                        proofImage: 'https://via.placeholder.com/150' // Placeholder for actual Storage URL
+                    });
+                    sys.hideLoader();
+                    Swal.fire('Request Sent', 'Admin will verify and credit balance.', 'success');
+                }
+            },
+
+            showWithdraw: async () => {
+                const { value: amount } = await Swal.fire({
+                    title: 'Withdraw Winnings',
+                    input: 'number',
+                    inputLabel: 'Amount (₹)',
+                    background: '#222', color: '#fff'
+                });
+
+                if(amount) {
+                    if(amount > state.userData.balance) return sys.toast('Insufficient Balance', 'error');
+
+                    const { value: upi } = await Swal.fire({
+                        input: 'text',
+                        inputLabel: 'Enter UPI ID',
+                        background: '#222', color: '#fff'
+                    });
+
+                    if(upi) {
+                        sys.showLoader();
+                        const uid = auth.currentUser.uid;
+                        
+                        // Deduct immediately (Admin can refund if rejected)
+                        await update(ref(db, `users/${uid}`), { balance: state.userData.balance - parseInt(amount) });
+                        
+                        // Create Withdrawal Request
+                        await push(ref(db, `withdrawals/${uid}`), {
+                            amount: parseInt(amount),
+                            method: 'UPI',
+                            details: upi,
+                            status: 'pending',
+                            timestamp: Date.now()
+                        });
+                        
+                        // Log Tx
+                        await push(ref(db, `wallets/${uid}/transactions`), {
+                            type: 'withdraw',
+                            amount: -parseInt(amount),
+                            status: 'pending',
+                            timestamp: Date.now()
+                        });
+
+                        sys.hideLoader();
+                        Swal.fire('Success', 'Withdrawal request submitted.', 'success');
+                    }
+                }
+            }
+        };
+
+        // --- INIT ---
+        // Prevent context menu
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+    </script>
+</body>
+</html>
